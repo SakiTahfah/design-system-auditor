@@ -1,0 +1,9 @@
+{
+  "name": "Design System Auditor",
+  "id": "1614128470408092128",
+  "api": "1.0.0",
+  "main": "dist/code.js",
+  "ui": "dist/index.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page"
+}

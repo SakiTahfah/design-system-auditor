@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2d1b69;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1a0f3e;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="shield-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#9333ea;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#7c3aed;stop-opacity:1" />
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="128" height="128" rx="22" fill="url(#bg)" />
+
+  <!-- Subtle dot grid -->
+  <g opacity="0.12" fill="#a78bfa">
+    <circle cx="22" cy="22" r="1.5"/>
+    <circle cx="40" cy="22" r="1.5"/>
+    <circle cx="58" cy="22" r="1.5"/>
+    <circle cx="76" cy="22" r="1.5"/>
+    <circle cx="94" cy="22" r="1.5"/>
+    <circle cx="106" cy="22" r="1.5"/>
+    <circle cx="22" cy="40" r="1.5"/>
+    <circle cx="22" cy="58" r="1.5"/>
+    <circle cx="22" cy="76" r="1.5"/>
+    <circle cx="22" cy="94" r="1.5"/>
+    <circle cx="22" cy="106" r="1.5"/>
+    <circle cx="106" cy="40" r="1.5"/>
+    <circle cx="106" cy="58" r="1.5"/>
+    <circle cx="106" cy="76" r="1.5"/>
+    <circle cx="106" cy="94" r="1.5"/>
+    <circle cx="106" cy="106" r="1.5"/>
+  </g>
+
+  <!-- Shield shape -->
+  <path d="M64 18 L90 28 L90 58 C90 75 78 88 64 93 C50 88 38 75 38 58 L38 28 Z"
+        fill="url(#shield-grad)" filter="url(#glow)" opacity="0.95"/>
+
+  <!-- Shield inner highlight -->
+  <path d="M64 23 L86 32 L86 58 C86 73 75 84 64 89 C53 84 42 73 42 58 L42 32 Z"
+        fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+
+  <!-- Checkmark -->
+  <polyline points="50,59 59,68 78,48"
+            fill="none" stroke="white" stroke-width="5.5"
+            stroke-linecap="round" stroke-linejoin="round"
+            filter="url(#glow)"/>
+
+  <!-- Bottom label line -->
+  <rect x="30" y="105" width="68" height="3" rx="1.5" fill="#7c3aed" opacity="0.6"/>
+</svg>
