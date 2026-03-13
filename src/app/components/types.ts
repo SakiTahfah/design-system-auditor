@@ -1,4 +1,4 @@
-export type IssueType = 'text-style' | 'spacing' | 'hidden';
+export type IssueType = 'text-style' | 'spacing' | 'color' | 'hidden';
 export type IssueSeverity = 'error' | 'warning' | 'info';
 
 export interface AuditIssue {
@@ -20,6 +20,7 @@ export interface ScanResults {
   summary: {
     textStyleIssues: number;
     spacingIssues: number;
+    colorIssues: number;
     hiddenLayers: number;
     totalIssues: number;
   };

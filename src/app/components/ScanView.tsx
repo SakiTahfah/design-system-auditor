@@ -1,4 +1,4 @@
-import { Loader2, Type, Ruler, EyeOff } from 'lucide-react';
+import { Loader2, Type, Ruler, EyeOff, Palette } from 'lucide-react';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 
@@ -27,6 +27,10 @@ export function ScanView({ onScan, isScanning }: ScanViewProps) {
               <li className="flex items-start gap-2">
                 <Ruler className="w-4 h-4 text-purple-600 mt-0.5" />
                 <span className="text-[15px] text-[16px]">Spacing not using tokens</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Palette className="w-4 h-4 text-purple-600 mt-0.5" />
+                <span className="text-[16px]">Colors not bound to variables</span>
               </li>
               <li className="flex items-start gap-2">
                 <EyeOff className="w-4 h-4 text-purple-600 mt-0.5" />

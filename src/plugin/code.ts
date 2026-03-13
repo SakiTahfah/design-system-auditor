@@ -2,7 +2,7 @@
 
 figma.showUI(__html__, { width: 380, height: 600, themeColors: true });
 
-type IssueType = 'text-style' | 'spacing' | 'hidden';
+type IssueType = 'text-style' | 'spacing' | 'color' | 'hidden';
 type IssueSeverity = 'error' | 'warning' | 'info';
 
 interface AuditIssue {
@@ -24,6 +24,7 @@ interface ScanResults {
   summary: {
     textStyleIssues: number;
     spacingIssues: number;
+    colorIssues: number;
     hiddenLayers: number;
     totalIssues: number;
   };
@@ -43,19 +44,25 @@ let issueCounter = 0;
 
 function isUnlinkedTextStyle(styleId: string | symbol | null | undefined): boolean {
   if (!styleId) return true;
-  // figma.mixed is a Symbol — use typeof to check rather than === figma.mixed
   if (typeof styleId === 'symbol') return true;
   if (styleId === '') return true;
   return false;
 }
 
-function getBoundVariables(node: FrameNode): Record<string, unknown> {
+function getNodeBoundVariables(node: SceneNode): Record<string, unknown> {
   try {
-    const bv = node.boundVariables;
+    const bv = (node as GeometryMixin).boundVariables;
     return (bv as Record<string, unknown>) || {};
   } catch {
     return {};
   }
+}
+
+function rgbToHex(r: number, g: number, b: number): string {
+  function toHex(n: number) {
+    return Math.round(n * 255).toString(16).padStart(2, '0');
+  }
+  return '#' + toHex(r) + toHex(g) + toHex(b);
 }
 
 function scanNode(
@@ -104,7 +111,7 @@ function scanNode(
   if ('layoutMode' in node && node.layoutMode !== 'NONE') {
     try {
       const frame = node as FrameNode;
-      const boundVars = getBoundVariables(frame);
+      const boundVars = getNodeBoundVariables(frame);
       const unbound: string[] = [];
 
       const paddingProps: Array<{ key: keyof FrameNode; label: string }> = [
@@ -136,6 +143,61 @@ function scanNode(
           layerId: node.id,
           description: `Spacing not bound to variables: ${unbound.join(', ')}`,
           suggestedFix: 'Bind spacing values to variables from your design system',
+        });
+      }
+    } catch {
+      // Skip nodes we can't inspect
+    }
+  }
+
+  // Color token check — fills and strokes not bound to variables
+  if ('fills' in node || 'strokes' in node) {
+    try {
+      const boundVars = getNodeBoundVariables(node);
+      const boundFills = (boundVars['fills'] as Array<{ color?: unknown }> | undefined) || [];
+      const boundStrokes = (boundVars['strokes'] as Array<{ color?: unknown }> | undefined) || [];
+      const unbound: string[] = [];
+
+      if ('fills' in node) {
+        const fills = node.fills as Paint[];
+        if (Array.isArray(fills)) {
+          fills.forEach(function(fill, i) {
+            if (fill.type === 'SOLID' && fill.visible !== false) {
+              const bound = boundFills[i];
+              if (!bound || !(bound as any).color) {
+                const hex = rgbToHex(fill.color.r, fill.color.g, fill.color.b);
+                unbound.push('fill ' + hex);
+              }
+            }
+          });
+        }
+      }
+
+      if ('strokes' in node) {
+        const strokes = node.strokes as Paint[];
+        if (Array.isArray(strokes) && strokes.length > 0) {
+          strokes.forEach(function(stroke, i) {
+            if (stroke.type === 'SOLID' && stroke.visible !== false) {
+              const bound = boundStrokes[i];
+              if (!bound || !(bound as any).color) {
+                const hex = rgbToHex(stroke.color.r, stroke.color.g, stroke.color.b);
+                unbound.push('stroke ' + hex);
+              }
+            }
+          });
+        }
+      }
+
+      if (unbound.length > 0) {
+        issues.push({
+          id: `issue-${++issueCounter}`,
+          type: 'color',
+          severity: 'warning',
+          layerName: node.name,
+          layerPath: getLayerPath(node),
+          layerId: node.id,
+          description: `Colors not bound to variables: ${unbound.join(', ')}`,
+          suggestedFix: 'Bind colors to color variables from your design system',
         });
       }
     } catch {
@@ -178,24 +240,25 @@ function performScan(scope: 'selection' | 'page' | 'document'): ScanResults | nu
     scanNode(node, issues, layerCount);
   }
 
-  const textStyleIssues = issues.filter(i => i.type === 'text-style').length;
-  const spacingIssues = issues.filter(i => i.type === 'spacing').length;
-  const hiddenLayers = issues.filter(i => i.type === 'hidden').length;
+  const textStyleIssues = issues.filter(function(i) { return i.type === 'text-style'; }).length;
+  const spacingIssues = issues.filter(function(i) { return i.type === 'spacing'; }).length;
+  const colorIssues = issues.filter(function(i) { return i.type === 'color'; }).length;
+  const hiddenLayers = issues.filter(function(i) { return i.type === 'hidden'; }).length;
 
   return {
     scope,
     totalLayers: layerCount.value,
     scannedAt: new Date().toISOString(),
     issues,
-    summary: { textStyleIssues, spacingIssues, hiddenLayers, totalIssues: issues.length },
+    summary: { textStyleIssues, spacingIssues, colorIssues, hiddenLayers, totalIssues: issues.length },
   };
 }
 
-figma.ui.onmessage = async (msg: {
+figma.ui.onmessage = async function(msg: {
   type: string;
   scope?: 'selection' | 'page' | 'document';
   layerId?: string;
-}) => {
+}) {
   try {
     if (msg.type === 'scan') {
       const results = performScan(msg.scope || 'selection');
@@ -215,7 +278,7 @@ figma.ui.onmessage = async (msg: {
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    figma.notify(`Plugin error: ${message}`, { error: true });
+    figma.notify('Plugin error: ' + message, { error: true });
     figma.ui.postMessage({ type: 'error', message });
   }
 };
