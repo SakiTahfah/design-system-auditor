@@ -1,4 +1,4 @@
-export type IssueType = 'text-style' | 'spacing' | 'color' | 'hidden';
+export type IssueType = 'text-style' | 'spacing' | 'radius' | 'hidden';
 export type IssueSeverity = 'error' | 'warning' | 'info';
 
 export interface AuditIssue {
@@ -10,6 +10,8 @@ export interface AuditIssue {
   layerId: string;
   description: string;
   suggestedFix: string;
+  relX: number;
+  relY: number;
 }
 
 export interface ScanResults {
@@ -20,8 +22,12 @@ export interface ScanResults {
   summary: {
     textStyleIssues: number;
     spacingIssues: number;
-    colorIssues: number;
+    radiusIssues: number;
     hiddenLayers: number;
     totalIssues: number;
   };
+  frameWidth?: number;
+  frameHeight?: number;
+  frameName?: string;
+  thumbnailBase64?: string;
 }
